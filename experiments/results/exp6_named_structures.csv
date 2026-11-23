@@ -1,0 +1,11 @@
+model,material_id,formula,e_form_dft,e_form_pred,error_eV,e_hull_dft,e_hull_pred,status
+CHGNet,wbm-4-28290,Al6 O2 Zn2,-0.901924,-0.88,0.021923999999999944,0.240506,0.26242999999999994,retained; not flagged at tau=0
+CHGNet,wbm-5-11353,Li1 Np1 P2 Pt2,4.607063,-0.8191,-5.426163,5.311926,-0.11423700000000014,removed by filter (treated as missing)
+M3GNet,wbm-4-28290,Al6 O2 Zn2,-0.901924,-0.7368,0.16512399999999994,0.240506,0.40562999999999994,retained; not flagged at tau=0
+M3GNet,wbm-5-11353,Li1 Np1 P2 Pt2,4.607063,-0.6981,-5.305163,5.311926,0.006762999999999408,removed by filter (treated as missing)
+MEGNet,wbm-4-28290,Al6 O2 Zn2,-0.901924,-0.4306,0.47132399999999997,0.240506,0.71183,retained; not flagged at tau=0
+MEGNet,wbm-5-11353,Li1 Np1 P2 Pt2,4.607063,-0.7766,-5.383663,5.311926,-0.0717370000000006,removed by filter (treated as missing)
+ALIGNN,wbm-4-28290,Al6 O2 Zn2,-0.901924,-0.2806,0.621324,0.240506,0.86183,retained; not flagged at tau=0
+ALIGNN,wbm-5-11353,Li1 Np1 P2 Pt2,4.607063,-0.8981,-5.5051630000000005,5.311926,-0.19323700000000077,removed by filter (treated as missing)
+CGCNN,wbm-4-28290,Al6 O2 Zn2,-0.901924,-0.3499,0.552024,0.240506,0.79253,retained; not flagged at tau=0
+CGCNN,wbm-5-11353,Li1 Np1 P2 Pt2,4.607063,-0.68332,-5.290383,5.311926,0.021542999999999424,removed by filter (treated as missing)

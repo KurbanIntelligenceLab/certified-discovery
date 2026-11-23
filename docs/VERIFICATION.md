@@ -2,15 +2,15 @@
 
 What has been verified about the code, the result files and the figures in this
 repository, by which means, and with what limitations. Numbers refer to the state of the
-repository at version 1.1.1.
+repository at version 1.2.0.
 
 ## Automated checks
 
 | Check | Command | Outcome |
 |---|---|---|
-| Reconciliation of the paper's numbers and tables with `results/` and `experiments/results/` | `python scripts/verify_results.py results experiments/results` | 45 checks pass; exit code is nonzero on any failure |
+| Reconciliation of the paper's numbers and tables with `results/` and `experiments/results/` | `python scripts/verify_results.py results experiments/results` | 59 checks pass; exit code is nonzero on any failure |
 | Re-executed experiment outputs against the committed files | `python scripts/compare_results.py experiments/results` | numerical comparison (rtol 1e-9); byte identity holds on the reference platform (x86-64 Linux) but the last floating-point digits can differ on other CPU architectures |
-| Unit tests, including exact-enumeration checks of Theorem 1, Lemma 1, Corollary 1 and Propositions 2 and 3 | `pytest -q` | 13 pass |
+| Unit tests, including exact-enumeration checks of Theorem 1, Lemma 1, Corollary 1 and Propositions 2 and 3 | `pytest -q` | 18 pass |
 | Static analysis of the library, scripts and experiments | `python -m pyflakes src/certdisc scripts experiments` | clean |
 | Figure regeneration | `python figures/build_figures.py results` | reproduces `figures/output/`; pixel-identical in the `requirements-lock.txt` environment (verified in a fresh virtual environment), sub-pixel text-layout differences under other matplotlib versions |
 
@@ -42,15 +42,41 @@ flagged pools, margin transform) without reference to the notebook. With it:
 - **Reference implementation.** `experiments/verification/ppi_py_crosscheck.py` shows that
   the toolkit's point estimates coincide with `ppi_py` 0.2.3 at fixed coefficient.
 
+## Review findings on the code (second round) and their resolution
+
+- A sign error in the upper-tail branch of the normal-quantile approximation, reached only for
+  confidence levels above about 95.2 percent that are not in the lookup table (90, 95, 99 percent),
+  reversed intervals requested at those levels (98 or 99.9 percent, for example); levels at or below
+  95 percent were unaffected. Fixed in 1.2.0 with regression tests at thirteen levels; every analysis in the paper
+  uses 95 percent, so no reported value changes (confirmed by re-running the experiments:
+  `make compare` reports every file within tolerance).
+- Two WBM structures (`wbm-5-11353`, `wbm-5-13278`) carry DFT formation energies of +4.6 and +4.7
+  eV/atom, the two largest in the corpus, while the five earlier models predict -0.1 to -0.9 eV/atom.
+  Eight of the ten model-structure pairs exceed the 5 eV/atom prediction-error filter and are
+  excluded, as in Matbench Discovery; the MEGNet and ALIGNN predictions for `wbm-5-13278` (errors
+  4.84 and 4.94 eV/atom) fall just inside it and are retained. `exp6_error_filter_audit.py` reports,
+  per model, what the filter removes and what keeping those structures would have changed (at most
+  one additional flagged, unstable structure, in the CHGNet, MEGNet and ALIGNN pools of 54,000 to
+  62,000 candidates).
+- MACE-MPA-0 on `wbm-4-28290` (named in review): the model predicts a formation energy of -350.3 eV/atom
+  against a DFT value of -0.90 (error -349.4), and -12.5 eV/atom for the neighboring `wbm-4-28289`
+  (error -12.0); both exceed the filter and are treated as missing, so neither enters any MACE-MPA-0
+  pool. Verified from the MACE-MPA-0 prediction file retrieved from the Matbench Discovery repository
+  history (`experiments/fetch_frontier_from_git.sh`), whose census columns match Table 1 exactly.
+  `exp6_named_structures_8models.csv` holds every audited model's prediction for the two named structures.
+
 ## Fresh-environment reproduction
 
-The whole chain was repeated in a fresh virtual environment built from
+At version 1.1.1 the whole chain was repeated in a fresh virtual environment built from
 `pip install -e ".[analysis,dev]"` (numpy 2.5.4, pandas 3.0.6, matplotlib 3.11.2): static
 analysis clean, 13 tests, 45 checks, all eight experiment result files byte-identical to
 the committed ones, the notebook executed end to end with overlapping values identical to
 the run of record, and the streamed data path (`WBM_DATA_SOURCE=url`) reproducing the
-census with no file written to disk. The only version-dependent artifact is figure
-rendering, as noted above.
+census with no file written to disk. At version 1.2.0 (quantile correction, `exp6`, five
+new checks) the chain `make lint test verify experiments compare` was repeated: 18 tests,
+59 checks, and every re-executed five-model result file numerically identical to the
+committed one (`compare_results.py`, rtol 1e-9). The only version-dependent artifact is
+figure rendering, as noted above.
 
 ## Fifteen-model re-execution
 

@@ -3,6 +3,36 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.2.0] - 2026-11-23
+### Fixed
+- `certdisc.core._z`: the upper-tail branch of the normal-quantile approximation, used for confidence
+  levels above about 95.2 percent that are not in the lookup table (90, 95 and 99 percent), returned the
+  quantile with the wrong sign, so an interval requested at, for example, 98 percent or 99.9 percent came
+  out reversed (reported in peer review); levels at or below 95 percent were unaffected. The
+  quantile is now computed with the correct branch signs and refined by one Halley step on `erfc`
+  (accurate to about 1e-14 at ordinary levels and to about 1e-9 in the far tail), and `tests/test_quantile.py` checks every level against the
+  normal CDF. No reported result is affected: every analysis in the paper uses the 95 percent level,
+  which is read from the table.
+- `certdisc.__version__` reported 1.0.0; it now matches the package version.
+### Added
+- `experiments/exp6_error_filter_audit.py`: per-model audit of the 5 eV/atom prediction-error filter
+  (structures without a prediction, structures removed, their identifiers and errors, the largest
+  retained errors, and the effect the removed structures would have had on the flagged pools), with
+  result files under `experiments/results/`.
+- `experiments/fetch_frontier_from_git.sh`: retrieves the MACE-MPA-0, DPA3-v1-OpenLAM and MatterSim v1 5M
+  prediction files from the Matbench Discovery repository history (same predictions as the figshare files;
+  census columns of Table 1 reproduce exactly) for environments where figshare is not reachable;
+  `MODELS=available` runs `exp6` on the five earlier models plus every frontier file present. The
+  committed `exp6_*_8models.csv` files are that run; `exp6_named_structures*.csv` reports every model's
+  prediction for the two structures named in review.
+- `data/frontier/`: the three git-history prediction files (MACE-MPA-0, DPA3-v1-OpenLAM, MatterSim v1 5M)
+  are tracked, as the repository's data policy intends for frontier files, so that `MODELS=available`
+  runs from a clone; the seven figshare-only files are fetched by `experiments/fetch_frontier.sh`.
+- `scripts/verify_results.py`: nine checks for the audit (59 in total).
+### Changed
+- Documentation now uses the manuscript's second-revision figure numbering: `fig3_budget_real` is
+  main-text Fig. 2 and `fig2_synthetic_validation` is Supplementary Fig. 1 (file names unchanged).
+
 ## [1.1.1] - 2026-10-14
 ### Added (results)
 - `experiments/results/*_15models.csv`: the fifteen-model re-execution (90/90 and 28/28 identical to the

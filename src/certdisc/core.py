@@ -37,19 +37,20 @@ default is Cov/((1 + n/N_u) Var) for a separate unlabeled sample of size N_u.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from dataclasses import dataclass
 
 Z_TABLE = {0.90: 1.6448536269514722, 0.95: 1.959963984540054, 0.99: 2.5758293035489004}
 
 
-def _z(alpha: float) -> float:
-    """Two-sided normal quantile for confidence level 1 - alpha."""
-    conf = 1.0 - alpha
-    if conf in Z_TABLE:
-        return Z_TABLE[conf]
-    # Acklam-style rational approximation of the normal inverse CDF.
-    p = 1.0 - alpha / 2.0
+def _norm_ppf(p: float) -> float:
+    """Inverse of the standard normal CDF for 0 < p < 1 (Acklam's rational approximation,
+    refined by one Halley step on erfc; accurate to about 1e-14 at ordinary confidence levels and to
+    about 1e-9 in the far tail, p within 1e-8 of 0 or 1)."""
+    if not 0.0 < p < 1.0:
+        raise ValueError("p must lie strictly between 0 and 1")
     a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
          1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00]
     b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
@@ -59,15 +60,30 @@ def _z(alpha: float) -> float:
     d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00,
          3.754408661907416e+00]
     plow, phigh = 0.02425, 1 - 0.02425
-    if p < plow:
-        q = np.sqrt(-2 * np.log(p))
-        return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
-    if p > phigh:
-        q = np.sqrt(-2 * np.log(1 - p))
-        return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
-    q = p - 0.5
-    r = q * q
-    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)
+    if p < plow:          # lower tail: x is negative
+        q = math.sqrt(-2 * math.log(p))
+        x = (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
+    elif p > phigh:       # upper tail: x is positive
+        q = math.sqrt(-2 * math.log(1 - p))
+        x = -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
+    else:
+        q = p - 0.5
+        r = q * q
+        x = (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)
+    # one Halley refinement step using the exact CDF via erfc
+    e = 0.5 * math.erfc(-x / math.sqrt(2.0)) - p
+    u = e * math.sqrt(2.0 * math.pi) * math.exp(x * x / 2.0)
+    return x - u / (1.0 + x * u / 2.0)
+
+
+def _z(alpha: float) -> float:
+    """Two-sided normal quantile z_{1 - alpha/2} for confidence level 1 - alpha."""
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must lie strictly between 0 and 1")
+    conf = 1.0 - alpha
+    if conf in Z_TABLE:
+        return Z_TABLE[conf]
+    return _norm_ppf(1.0 - alpha / 2.0)
 
 
 @dataclass

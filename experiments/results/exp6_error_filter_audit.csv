@@ -1,0 +1,6 @@
+model,structures,with_prediction,missing,removed_by_filter,removed_ids,removed_errors_eV,max_retained_abs_error_eV,retained_errors_above_1eV,removed_would_be_flagged_tau0,of_which_truly_stable
+CHGNet,256963,256963,0,2,wbm-5-11353;wbm-5-13278,-5.426;-5.103,4.235504000000001,114,1,0
+M3GNet,256963,256610,353,2,wbm-5-11353;wbm-5-13278,-5.305;-5.120,4.241604000000001,151,0,0
+MEGNet,256963,256963,0,1,wbm-5-11353,-5.384,4.83521,906,1,0
+ALIGNN,256963,256963,0,1,wbm-5-11353,-5.505,4.93981,480,1,0
+CGCNN,256963,256961,2,2,wbm-5-11353;wbm-5-13278,-5.290;-5.022,4.119474,1865,0,0

@@ -20,6 +20,7 @@ I/O only; all statistics are numpy or the standard library).
 """
 import json
 import math
+import os
 import sys
 
 import numpy as np
@@ -143,7 +144,7 @@ def main(results_dir="results"):
               and round(ff.overstate_pct.max(), 1) == lo_hi[1],
               f"{ff.overstate_pct.min():.1f}-{ff.overstate_pct.max():.1f}")
 
-    # ---------------- Budget claims (Fig 3a,b) ----------------
+    # ---------------- Budget claims (main-text Fig. 2a,b) ----------------
     frac = bs.n_empirical_pm2pct / bs.pool_N * 100
     check("budgets are under 6% of pool", frac.max() <= 6.0,
           f"{frac.min():.1f}%-{frac.max():.1f}%")
@@ -155,7 +156,7 @@ def main(results_dir="results"):
         inside.append(lo <= r.n_pred_pm2pct <= r.n_empirical_pm2pct)
     check("closed-form budget inside bracket for 12/15 models",
           sum(inside) == 12, f"{sum(inside)}/15 inside")
-    # Directional audit of the 3 off-bracket models (guards the Fig 3b caption wording).
+    # Directional audit of the 3 off-bracket models (guards the Fig. 2b caption wording).
     opt, pess = [], []
     for _, r in bs.iterrows():
         i = grid.index(r.n_empirical_pm2pct); lo = grid[i - 1] if i > 0 else 0
@@ -210,7 +211,7 @@ def revision_checks(results_dir, exp_dir):
     check("SI Table 1: certified coverage range in budget sweep 0.916-0.988",
           (round(bc.coverage_certified.min(), 3), round(bc.coverage_certified.max(), 3)) == (0.916, 0.988))
     dev = (bs.ratio_n400 - np.sqrt(1 - bs.rho_pool ** 2)).abs().max()
-    check("Fig 2d: real campaigns within 0.002 of sqrt(1-rho^2)", dev < 0.002, f"max dev {dev:.4f}")
+    check("Supp. Fig. 1d: real campaigns within 0.002 of sqrt(1-rho^2)", dev < 0.002, f"max dev {dev:.4f}")
     red = (1 - bs.ratio_n400) * 100
     check("real-data width reduction 0.4%-9.8%, rho 0.07-0.43",
           round(red.min(), 1) == 0.4 and round(red.max(), 1) == 9.8 and round(bs.rho_pool.min(), 2) == 0.07
@@ -257,7 +258,6 @@ def revision_checks(results_dir, exp_dir):
           f"{min(pr):.3f}-{max(pr):.3f}")
 
     # ---- fifteen-model re-execution (authors' machine, figshare-hosted frontier files) ----
-    import os
     f15 = f"{exp_dir}/exp5_e1_reproduction_15models.csv"
     if os.path.isfile(f15):
         e1f = pd.read_csv(f15); e3f = pd.read_csv(f"{exp_dir}/exp5_e3_reproduction_15models.csv")
@@ -277,6 +277,48 @@ def revision_checks(results_dir, exp_dir):
         check("fifteen-model split of 500 labels under-covers (min 0.74)", round(s500, 2) == 0.74, f"{s500:.3f}")
     else:
         print("  note: fifteen-model result files not present; frontier re-execution not checked")
+    f6 = f"{exp_dir}/exp6_error_filter_audit.csv"
+    if os.path.isfile(f6):
+        a6 = pd.read_csv(f6)
+        five = a6[a6.model.isin(["CHGNet", "M3GNet", "MEGNet", "ALIGNN", "CGCNN"])]
+        check("SI Table 9: error filter removes 8 model-structure pairs, one or two per model (five earlier models)",
+              len(five) == 5 and int(five.removed_by_filter.sum()) == 8 and set(five.removed_by_filter) <= {1, 2},
+              f"removed={five.removed_by_filter.tolist()}")
+        ids = set(";".join(five.removed_ids).split(";"))
+        check("SI Table 9: removed structures are wbm-5-11353 and wbm-5-13278 only", ids == {"wbm-5-11353", "wbm-5-13278"}, sorted(ids))
+        check("SI Table 9: missing predictions 353 (M3GNet) and 2 (CGCNN), none otherwise",
+              dict(zip(five.model, five.missing)) == {"CHGNet": 0, "M3GNet": 353, "MEGNet": 0, "ALIGNN": 0, "CGCNN": 2})
+        check("SI Table 9: largest retained errors 4.1-4.9 eV/atom; retained errors above 1 eV 114-1,865",
+              (round(five.max_retained_abs_error_eV.min(), 1), round(five.max_retained_abs_error_eV.max(), 1)) == (4.1, 4.9)
+              and (int(five.retained_errors_above_1eV.min()), int(five.retained_errors_above_1eV.max())) == (114, 1865),
+              f"{five.max_retained_abs_error_eV.min():.2f}-{five.max_retained_abs_error_eV.max():.2f}; {five.retained_errors_above_1eV.min()}-{five.retained_errors_above_1eV.max()}")
+        check("SI Table 9: at most one removed structure per model would have been flagged at tau=0, none truly stable",
+              int(five.removed_would_be_flagged_tau0.max()) <= 1 and int(five.of_which_truly_stable.sum()) == 0,
+              f"flagged={five.removed_would_be_flagged_tau0.tolist()}, stable={five.of_which_truly_stable.tolist()}")
+    else:
+        print("  note: exp6 audit file not present; data-cleaning audit not checked")
+    f8 = f"{exp_dir}/exp6_error_filter_audit_8models.csv"
+    if os.path.isfile(f8):
+        a8 = pd.read_csv(f8)
+        mace = a8[a8.model == "MACE-MPA-0"].iloc[0]
+        check("SI Table 9 (eight models): MACE-MPA-0 removes 4 incl. wbm-4-28289 and wbm-4-28290; 3 would be flagged, none stable",
+              int(mace.removed_by_filter) == 4 and {"wbm-4-28289", "wbm-4-28290"} <= set(mace.removed_ids.split(";"))
+              and int(mace.removed_would_be_flagged_tau0) == 3 and int(mace.of_which_truly_stable) == 0,
+              f"removed={mace.removed_ids}, flagged={mace.removed_would_be_flagged_tau0}")
+        n8 = pd.read_csv(f"{exp_dir}/exp6_named_structures_8models.csv")
+        m4 = n8[(n8.model == "MACE-MPA-0") & (n8.material_id == "wbm-4-28290")].iloc[0]
+        check("MACE-MPA-0 on wbm-4-28290: prediction -350.3 eV/atom, error -349.4, removed by the filter",
+              round(m4.e_form_pred, 1) == -350.3 and round(m4.error_eV, 1) == -349.4 and m4.status.startswith("removed"),
+              f"{m4.e_form_pred:.3f}, {m4.error_eV:.3f}, {m4.status}")
+        others = n8[(n8.material_id == "wbm-4-28290") & (n8.model != "MACE-MPA-0")]
+        check("wbm-4-28290: the seven other audited models err by +0.02 to +0.62 eV/atom and none flags it",
+              (round(others.error_eV.min(), 2), round(others.error_eV.max(), 2)) == (0.02, 0.62) and (others.e_hull_pred > 0).all(),
+              f"{others.error_eV.min():.3f}-{others.error_eV.max():.3f}")
+        check("SI Table 9 (eight models): at most one removed structure flagged for the seven non-MACE models; retained >1 eV 95-1,865",
+              int(a8[a8.model != "MACE-MPA-0"].removed_would_be_flagged_tau0.max()) <= 1 and int(a8.of_which_truly_stable.sum()) == 0
+              and (int(a8.retained_errors_above_1eV.min()), int(a8.retained_errors_above_1eV.max())) == (95, 1865))
+    else:
+        print("  note: eight-model exp6 audit file not present")
 
 
 if __name__ == "__main__":

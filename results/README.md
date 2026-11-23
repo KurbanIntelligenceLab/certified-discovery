@@ -146,6 +146,8 @@ Per-figure and per-table source data. Every file also has an SHA-256 entry in
 | `exp3_cost_proxy.csv` | realized cost of a 500-label sample relative to its expectation under size proxies (Supplementary Table 8) |
 | `exp4_shared_budget.csv` | Holm-corrected detection rates and coverage for shared, split and per-pair designs (Supplementary Table 7) |
 | `exp5_e1_reproduction.csv`, `exp5_e3_reproduction.csv` | re-execution of the coverage campaigns and paired comparisons against the run of record (five earlier models) |
+| `exp6_error_filter_audit.csv`, `exp6_error_filter_removed.csv`, `exp6_named_structures.csv` | per-model audit of the prediction-error filter, the list of removed structures, and each model's prediction for the two structures named in review (five earlier models) |
+| `exp6_error_filter_audit_8models.csv`, `exp6_error_filter_removed_8models.csv`, `exp6_named_structures_8models.csv` | the same audit for the five earlier models plus MACE-MPA-0, DPA3-v1-OpenLAM and MatterSim v1 5M (`MODELS=available`; SI Table 9); `MODELS=all` writes `_15models` variants |
 | `exp5_e1_reproduction_15models.csv`, `exp5_e3_reproduction_15models.csv`, `exp4_shared_budget_15models.csv` | the same re-execution and the shared-sample comparison for all fifteen models (frontier files from figshare; run on Apple Silicon) |
 
 Column meanings are documented in the docstring of the script that writes each file.

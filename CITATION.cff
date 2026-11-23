@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Certified Discovery: statistically valid materials screening claims from a small DFT verification budget"
+title: "Certified discovery: statistically valid materials screening claims from a small DFT verification budget"
 message: "If you use this software or the certified-discovery protocol, please cite the paper and this software."
 type: software
 authors:
@@ -13,8 +13,8 @@ authors:
     orcid: "https://orcid.org/0000-0002-7263-0234"
 repository-code: "https://github.com/KurbanIntelligenceLab/certified-discovery"
 license: MIT
-version: 1.1.1
-date-released: "2026-10-14"
+version: 1.2.0
+date-released: "2026-11-23"
 keywords:
   - prediction-powered inference
   - materials discovery

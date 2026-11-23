@@ -84,7 +84,7 @@ interval coverage is asymptotic in `n`.
 ## Reproducibility
 
 `scripts/verify_results.py results experiments/results` recomputes the headline numbers
-and tables of the manuscript from the released result files and reports 45 checks, with a
+and tables of the manuscript from the released result files and reports 59 checks, with a
 nonzero exit code on any failure. The run of record is `notebooks/analysis.ipynb`, build
 `2026-07-03-optionB-colfix-r6`: 1,000 Monte Carlo replicates, 500 labels per campaign,
 base seed 0, thresholds `τ ∈ {0, 0.05, 0.10}` eV/atom, full and unique-prototype pools,

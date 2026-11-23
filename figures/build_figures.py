@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Build Figures 2 and 3 for the manuscript at publication resolution.
+Build the manuscript figures at publication resolution: fig3_budget_real (main-text Fig. 2,
+verification budgets and calibration) and fig2_synthetic_validation (Supplementary Fig. 1, the
+synthetic positive control). File names keep their historical numbers so that paths stay stable.
 
 Emits, for each figure, a high-DPI PNG and a vector PDF, both drawn from the
 run's persisted, sha-verified CSVs. Layouts are the collision-audited final

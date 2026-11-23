@@ -9,7 +9,7 @@
 [![Code license: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
 [![Data license: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
 [![Core: numpy only](https://img.shields.io/badge/core-numpy--only-orange.svg)](pyproject.toml)
-[![Verification: 50 checks](https://img.shields.io/badge/verification-50%20checks-brightgreen.svg)](scripts/verify_results.py)
+[![Verification: 59 checks](https://img.shields.io/badge/verification-59%20checks-brightgreen.svg)](scripts/verify_results.py)
 
 **Confidence intervals for machine-learning materials discovery counts from a small DFT verification budget.**
 
@@ -40,9 +40,10 @@ paper and reproduced by the code in this repository.
 This repository accompanies the manuscript *Certified discovery: statistically valid
 materials screening claims from a small DFT verification budget* (Kurban and Kurban,
 under review at *Digital Discovery*). It contains the estimator library, the analysis
-notebook that produced every number in the paper, the result files, the scripts that
-reconcile the paper's numbers with those files and regenerate its figures, and an
-independent re-execution of the pipeline.
+notebook behind the main-text tables and figures, the experiment scripts behind the
+Supplementary Tables added in revision, the result files, the scripts that reconcile the
+paper's numbers with those files and regenerate its figures, and an independent
+re-execution of the pipeline.
 
 ## Key result
 
@@ -143,14 +144,14 @@ public functions are documented in [`docs/API.md`](docs/API.md).
 Three commands reconcile the paper with the files in this repository:
 
 ```bash
-python scripts/verify_results.py results experiments/results   # 50 checks against the result files; nonzero exit on any failure
-python figures/build_figures.py results                         # regenerates Figures 2 and 3 (vector PDF and 600 dpi PNG)
+python scripts/verify_results.py results experiments/results   # 59 checks against the result files; nonzero exit on any failure
+python figures/build_figures.py results                         # regenerates main-text Fig. 2 and Supplementary Fig. 1 (vector PDF and 600 dpi PNG)
 pytest -q                                                       # unit tests, including exact checks of the theorems
 ```
 
 `make verify`, `make figures`, `make test` and `make lint` run the same steps; `make all` runs them all.
 
-- **Run of record.** `notebooks/analysis.ipynb` produced every number in the paper:
+- **Run of record.** `notebooks/analysis.ipynb` produced every number of the main-text tables and figures and of Supplementary Tables 1 to 4 (Supplementary Tables 5 to 9 come from `experiments/`, below):
   build `2026-07-03-optionB-colfix-r6`, 1,000 Monte Carlo replicates, 500 labels per
   campaign, base seed 0, thresholds τ ∈ {0, 0.05, 0.10} eV/atom, full and unique-prototype
   pools, fifteen models. Each file in [`results/`](results/) carries an SHA-256 checksum in
@@ -174,7 +175,7 @@ pytest -q                                                       # unit tests, in
   environment of `requirements-lock.txt` (matplotlib 3.10.8; `pip install -r
   requirements-lock.txt -e .`), and visually identical with sub-pixel differences in text
   layout under other matplotlib versions.
-- **Continuous integration.** `verify.yml` runs static analysis, the 50 checks and the tests
+- **Continuous integration.** `verify.yml` runs static analysis, the 59 checks and the tests
   on every push. `reproduce.yml` (on request, and monthly) fetches the public inputs on a
   GitHub-hosted runner, re-runs the experiments, requires the outputs to match the committed
   files within floating-point tolerance, and then fetches the ten frontier prediction files from figshare
@@ -194,6 +195,7 @@ analyses added in revision, each writing a result file under `experiments/result
 | `exp2_benchmark_transfer.py` | Whether benchmark precision transfers to chemically restricted pools |
 | `exp3_cost_proxy.py` | Realized DFT cost of a verification sample under per-structure cost proxies |
 | `exp4_shared_budget.py` | One shared verification sample certifying several model comparisons |
+| `exp6_error_filter_audit.py` | Audit of the 5 eV/atom prediction-error filter: what is removed, for which models, and with what effect |
 | `verification/math_checks.py` | Theorem 1, Lemma 1, Corollary 1 and Propositions 2 and 3 by exact enumeration and random search |
 | `verification/ppi_py_crosscheck.py` | Point estimates against the reference implementation `ppi_py` |
 
@@ -212,7 +214,7 @@ platform but not across CPU architectures, where the last floating-point digits 
 certified-discovery/
 ├── src/certdisc/              estimator library (numpy only): core.py and the public API
 ├── scripts/verify_results.py  reconciles the paper's numbers and tables with the result files
-├── figures/                   build_figures.py (Figures 2 and 3), output/ (manuscript figures), make_assets.py (README visuals)
+├── figures/                   build_figures.py (main-text Fig. 2 and Supplementary Fig. 1), output/ (manuscript figures), make_assets.py (README visuals)
 ├── notebooks/                 analysis.ipynb (the full study, run of record) and experiments.ipynb (streamed re-execution)
 ├── results/                   result files behind every figure and table, with an SHA-256 manifest
 ├── experiments/               independent re-execution, revision experiments, verification scripts, result files
