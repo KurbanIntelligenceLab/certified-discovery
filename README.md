@@ -92,7 +92,7 @@ git clone https://github.com/KurbanIntelligenceLab/certified-discovery.git
 cd certified-discovery
 pip install -e .                 # estimator library (numpy only)
 pip install -e ".[analysis]"     # adds pandas, matplotlib, jupyter, nbclient, scipy and matbench-discovery
-pip install -e ".[dev]"          # adds pytest
+pip install -e ".[dev]"          # adds pytest, pandas, matplotlib and pyflakes: enough for "Reproducing the paper" below
 ```
 
 Python 3.9 or later. The estimator library depends on numpy alone.

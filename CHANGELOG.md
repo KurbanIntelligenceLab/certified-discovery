@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+### Fixed
+- The `dev` extra now includes pandas, matplotlib and pyflakes, so that `pip install -e ".[dev]"` is
+  enough for the three reproduction commands of the README (`scripts/verify_results.py` and
+  `figures/build_figures.py` import pandas; the figure script imports matplotlib) and for `make lint`.
+  Previously those two scripts failed with `ModuleNotFoundError: No module named 'pandas'` unless the
+  `analysis` extra was installed as well.
+- `data/README.md` described `data/frontier/` as holding all ten frontier prediction files; it holds
+  three (the ones retrievable from the Matbench Discovery repository history), as `data/frontier/README.md`
+  and `experiments/README.md` already said.
+
 ## [1.2.0] - 2026-11-23
 ### Fixed
 - `certdisc.core._z`: the upper-tail branch of the normal-quantile approximation, used for confidence
