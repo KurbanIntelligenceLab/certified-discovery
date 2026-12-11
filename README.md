@@ -38,8 +38,7 @@ on the pool. Interval coverage is asymptotic; finite-sample coverage is reported
 paper and reproduced by the code in this repository.
 
 This repository accompanies the manuscript *Certified discovery: statistically valid
-materials screening claims from a small DFT verification budget* (Kurban and Kurban,
-under review at *Digital Discovery*). It contains the estimator library, the analysis
+materials screening claims from a small DFT verification budget*. It contains the estimator library, the analysis
 notebook behind the main-text tables and figures, the experiment scripts behind the
 Supplementary Tables added in revision, the result files, the scripts that reconcile the
 paper's numbers with those files and regenerate its figures, and an independent
