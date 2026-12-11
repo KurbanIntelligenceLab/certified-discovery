@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 ### Fixed
+- The GitHub Actions workflows use `actions/checkout@v6`, `actions/setup-python@v6` and
+  `actions/upload-artifact@v6`, which run on Node 24. The previous majors run on Node 20, which
+  GitHub removed from its runners on 2026-09-23, so the `verify` workflow failed at its first step
+  on every push after that date; the failure was in the runner, not in the code (the same steps
+  pass locally on Python 3.9, 3.11 and 3.12). The `verify` workflow installs only the `dev` extra,
+  which now carries everything its steps need.
 - The `dev` extra now includes pandas, matplotlib and pyflakes, so that `pip install -e ".[dev]"` is
   enough for the three reproduction commands of the README (`scripts/verify_results.py` and
   `figures/build_figures.py` import pandas; the figure script imports matplotlib) and for `make lint`.
