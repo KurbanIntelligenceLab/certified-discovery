@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 ### Fixed
+- The `verify` workflow runs on `ubuntu-24.04` instead of `ubuntu-latest`, with `fail-fast: false`.
+  `ubuntu-latest` moved to Ubuntu 26.04 in late 2026 and `actions/setup-python` provides no
+  Python 3.9 build for that image, so the 3.9 job failed at its setup step and fail-fast cancelled
+  the 3.11 and 3.12 jobs before they ran. Python 3.9 remains supported and tested.
 - The GitHub Actions workflows use `actions/checkout@v6`, `actions/setup-python@v6` and
   `actions/upload-artifact@v6`, which run on Node 24. The previous majors run on Node 20, which
   GitHub removed from its runners on 2026-09-23, so the `verify` workflow failed at its first step
