@@ -2,7 +2,7 @@
 
 What has been verified about the code, the result files and the figures in this
 repository, by which means, and with what limitations. Numbers refer to the state of the
-repository at version 1.2.0.
+repository at version 1.2.1 (identical code and results to 1.2.0; see CHANGELOG).
 
 ## Automated checks
 

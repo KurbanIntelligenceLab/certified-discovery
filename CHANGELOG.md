@@ -3,7 +3,11 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.2.1] - 2026-12-18
+
+Packaging, documentation and continuous-integration changes only. Code paths, result files and
+figures are identical to 1.2.0; this is the version archived on Zenodo for the published article.
+
 ### Fixed
 - The `verify` workflow runs on `ubuntu-24.04` instead of `ubuntu-latest`, with `fail-fast: false`.
   `ubuntu-latest` moved to Ubuntu 26.04 in late 2026 and `actions/setup-python` provides no
